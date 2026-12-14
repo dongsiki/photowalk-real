@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>포토워크: 비가 그친 항만로 — UE 5.9 실사 바디캠 · 필름 워킹 데모</title>
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --surface: #12161c;
+      --line: rgba(255, 255, 255, 0.12);
+      --text: #f3f5f8;
+      --muted: #98a2b3;
+      --accent: #f59e0b;
+      --cyan: #38bdf8;
+      --font-sans: 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif;
+      --font-mono: 'Consolas', 'SFMono-Regular', ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 40px 22px 72px;
+    }
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+    h1 {
+      font-size: clamp(28px, 4.4vw, 46px);
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      margin-top: 8px;
+      line-height: 1.15;
+    }
+    .lead {
+      margin-top: 14px;
+      font-size: 16px;
+      color: var(--muted);
+      max-width: 720px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 24px;
+      align-items: center;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent);
+      color: #09090b;
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 15px;
+      padding: 13px 22px;
+      border-radius: 8px;
+      transition: transform 0.14s, filter 0.14s;
+    }
+    .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 13px 18px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      transition: border-color 0.15s;
+    }
+    .btn-ghost:hover { border-color: rgba(255, 255, 255, 0.35); }
+    .sys-note {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    .sheet-box {
+      margin-top: 32px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .sheet-box img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .sheet-cap {
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .section-title {
+      margin-top: 48px;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.015em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-title::before {
+      content: '';
+      width: 4px;
+      height: 20px;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    .photo-grid {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 760px) {
+      .photo-grid { grid-template-columns: 1fr; }
+    }
+    .photo-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .photo-card img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .photo-card figcaption {
+      padding: 10px 14px;
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+    }
+    .photo-card figcaption strong { color: var(--text); font-family: var(--font-sans); }
+
+    .spec-grid {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+    }
+    .spec-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .spec-card h3 {
+      font-size: 14px;
+      color: var(--accent);
+      margin-bottom: 6px;
+      font-family: var(--font-mono);
+    }
+    .spec-card p {
+      font-size: 13.5px;
+      color: #d0d7e2;
+    }
+
+    .ctrl-table {
+      margin-top: 16px;
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      font-size: 13.5px;
+    }
+    .ctrl-table th, .ctrl-table td {
+      text-align: left;
+      padding: 11px 15px;
+      border-bottom: 1px solid var(--line);
+    }
+    .ctrl-table th {
+      font-family: var(--font-mono);
+      color: var(--muted);
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .ctrl-table tr:last-child td { border-bottom: none; }
+    kbd {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 4px;
+      padding: 1px 6px;
+      color: #fff;
+    }
+    footer {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+      font-size: 12.5px;
+      color: var(--muted);
+      font-family: var(--font-mono);
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="kicker">UNREAL ENGINE 5.9 // LUMEN GI · VSM · 1:1 PHOTO WALK</div>
+    <h1>포토워크: 비가 그친 항만로</h1>
+    <p class="lead">
+      1:1 실스케일로 구축한 비 젖은 한국 항만로 골목을 바디캠과 35mm 필름 카메라로 걸어 다니며 촬영하는
+      1인칭 실사 워킹 데모입니다. 뷰파인더를 들면 24–105mm 줌과 F2.0 연속 자동초점(AF-C)이 작동하며,
+      셔터를 누르면 안내선 없는 2560px 원본 PNG 사진이 저장됩니다.
+    </p>
+
+    <div class="cta-row">
+      <a class="btn-primary" href="https://github.com/dongsiki/photowalk-real/releases/latest">
+        Windows 실행본 다운로드 (.zip)
+      </a>
+      <a class="btn-ghost" href="https://github.com/dongsiki/photowalk-real">
+        GitHub 저장소 보기
+      </a>
+    </div>
+    <div class="sys-note">
+      요구 사양: Windows 10/11 64-bit · DirectX 12 지원 외장 GPU · 압축 해제 후 PhotoWalkReal.exe 실행 (종료: Alt+F4)
+    </div>
+
+    <figure class="sheet-box">
+      <img src="assets/contact_4shots.jpg" alt="UE 5.9 실사 포토워크 비가 그친 항만로 4컷 검수 시트">
+      <figcaption class="sheet-cap">
+        <span>01 BODYCAM 도보 · 02 KODAK GOLD 골든아워 뷰파인더 · 03 CINESTILL 800T 야간 손전등 · 04 ILFORD B&amp;W 셔터 원본</span>
+        <span>UE 5.9.0 / D3D12 / Lumen GI &amp; Reflections</span>
+      </figcaption>
+    </figure>
+
+    <h2 class="section-title">인게임 실제 셔터 촬영 원본 (2560px · HUD 없음)</h2>
+    <div class="photo-grid">
+      <figure class="photo-card">
+        <img src="assets/photo_gold.jpg" alt="KODAK GOLD 골든아워 인게임 촬영본">
+        <figcaption><strong>KODAK GOLD · 골든아워</strong><span>35mm / F2.0 / Saved/Photos</span></figcaption>
+      </figure>
+      <figure class="photo-card">
+        <img src="assets/photo_ilford.jpg" alt="ILFORD B&W 인게임 촬영본">
+        <figcaption><strong>ILFORD B&amp;W · 흑백 스냅</strong><span>Monochrome / Saved/Photos</span></figcaption>
+      </figure>
+    </div>
+
+    <h2 class="section-title">핵심 구현 스펙</h2>
+    <div class="spec-grid">
+      <div class="spec-card">
+        <h3>01 / REAL 1:1 SCALE</h3>
+        <p>60×35m 비 젖은 항만로 골목·콘크리트 통로·한글 간판(`동혜인화소`·`항만세탁`·`은하다방`·`제일카센터`), 눈높이 166cm, 걷기 3m/s / 달리기 5.4m/s.</p>
+      </div>
+      <div class="spec-card">
+        <h3>02 / BODYCAM OPTICS</h3>
+        <p>실시간 어안 왜곡·주변부 색수차·비네팅, 물리 보행 흔들림, 히스토그램 노출 지연, 시선을 따라가는 가슴 손전등과 볼류메트릭 안개.</p>
+      </div>
+      <div class="spec-card">
+        <h3>03 / FILM &amp; AF-C</h3>
+        <p>필름 5종(BODYCAM · RAW NATURAL · KODAK GOLD · CINESTILL 800T · ILFORD B&amp;W), 24–105mm 휠 줌, 중앙 광선 F2.0 실시간 자동초점.</p>
+      </div>
+      <div class="spec-card">
+        <h3>04 / REAL PNG EXPORT</h3>
+        <p>뷰파인더에서 촬영 시 3분할선·UI 없이 2560px 원본 PNG를 실행 폴더 아래 <code>PhotoWalkReal/Saved/Photos/</code>에 자동 저장.</p>
+      </div>
+    </div>
+
+    <h2 class="section-title">조작 방법</h2>
+    <table class="ctrl-table">
+      <thead>
+        <tr><th style="width:220px;">입력</th><th>동작</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> / <kbd>Shift</kbd></td><td>걷기 (3m/s) / 달리기 (5.4m/s)</td></tr>
+        <tr><td><kbd>마우스</kbd></td><td>시선 회전 (초점거리에 따라 뷰파인더 감도 자동 보정)</td></tr>
+        <tr><td><kbd>우클릭 유지</kbd> / <kbd>V</kbd></td><td>필름 뷰파인더 보기 / 고정 전환</td></tr>
+        <tr><td><kbd>마우스 휠</kbd></td><td>뷰파인더 초점거리 24–105mm 조절 (5mm 단위)</td></tr>
+        <tr><td><kbd>좌클릭</kbd> / <kbd>Space</kbd></td><td>뷰파인더 상태에서 2560px PNG 사진 촬영 저장</td></tr>
+        <tr><td><kbd>T</kbd></td><td>필름 5종 순환 (BODYCAM → RAW → KODAK GOLD → CINESTILL 800T → ILFORD B&amp;W)</td></tr>
+        <tr><td><kbd>M</kbd></td><td>날씨·시간대 3종 순환 (흐린 날 → 골든아워 → 비 젖은 밤거리)</td></tr>
+        <tr><td><kbd>B</kbd> / <kbd>F</kbd></td><td>바디캠 어안·색수차 토글 / 가슴 손전등 토글</td></tr>
+        <tr><td><kbd>Alt</kbd>+<kbd>F4</kbd></td><td>프로그램 종료</td></tr>
+      </tbody>
+    </table>
+
+    <footer>
+      PhotoWalk Real: Rain on Dock Street · Built with Unreal Engine 5.9 (Lumen GI + VSM)
+    </footer>
+  </main>
+</body>
+</html>
